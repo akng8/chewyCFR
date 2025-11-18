@@ -1,0 +1,14 @@
+
+╔══════════════════════════════════════════════════════════════╗
+║                    DIAGNOSTIC REPORT                         ║
+╚══════════════════════════════════════════════════════════════╝
+Events:
+  Total: 44
+  Errors: 0
+  Warnings: 0
+Performance Metrics:
+  CFR_Iterations_Large: avg 1386.26ms
+  CFR_Iterations_Medium: avg 827.75ms
+  CFR_Iterations_Small: avg 731.06ms
+  CFR_Iterations_XLarge: avg 1025.14ms
+

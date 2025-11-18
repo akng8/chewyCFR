@@ -1,0 +1,24 @@
+{
+    "configurations": [
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:PokerSolverMetal 2}",
+            "name": "Debug poker-solver",
+            "target": "poker-solver",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug poker-solver"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:PokerSolverMetal 2}",
+            "name": "Release poker-solver",
+            "target": "poker-solver",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release poker-solver"
+        }
+    ]
+}

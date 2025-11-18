@@ -1,0 +1,262 @@
+╔═══════════════════════════════════════════════════════════════════════════╗
+║                2-7 CFR SOLVER DEBUG TOOL STRUCTURE                        ║
+╚═══════════════════════════════════════════════════════════════════════════╝
+
+PokerSolverMetal 2/
+│
+├── Sources/
+│   ├── Core/
+│   │   ├── DrawPokerCFRSolver.swift    ← The solver being tested
+│   │   ├── Deuce7HandEvaluator.swift   ← Hand evaluation logic
+│   │   ├── Deuce7PreDrawClass.swift    ← Hand classification
+│   │   └── Deuce7Range.swift           ← Range management
+│   │
+│   └── Debug/  ← NEW DEBUG TOOLS
+│       ├── GameScenarios.swift         (694 lines)
+│       │   ├── TestScenario struct
+│       │   ├── 6 predefined scenarios
+│       │   ├── ValidationRule enum
+│       │   ├── runScenario() function
+│       │   ├── runAllScenarios() function
+│       │   └── Validation logic
+│       │
+│       ├── IntegrationExample.swift    (286 lines)
+│       │   ├── testSingleScenario()
+│       │   ├── testAllScenarios()
+│       │   ├── testCustomScenario()
+│       │   ├── quickSanityCheck()
+│       │   ├── analyzeConvergence()
+│       │   └── compareStrategies()
+│       │
+│       └── README.md                   (8.7 KB)
+│           ├── Quick start guide
+│           ├── Scenario descriptions
+│           ├── Validation rules
+│           ├── Debugging checklist
+│           └── Common issues
+│
+├── test_debug_scenarios.swift          (Standalone runner)
+└── DEBUG_SCENARIOS_SUMMARY.md          (This overview)
+
+
+╔═══════════════════════════════════════════════════════════════════════════╗
+║                          SCENARIO OVERVIEW                                ║
+╚═══════════════════════════════════════════════════════════════════════════╝
+
+Scenario 1: Nuts vs Trash
+┌─────────────────────────────────────────────────────────────────────────┐
+│ OOP: 7-5-4-3-2 (absolute nuts)                                          │
+│ IP:  J-9-8-7-6 (complete trash)                                         │
+│                                                                         │
+│ Expected: OOP bets aggressively, stands pat, IP folds                  │
+│ Tests: Basic hand strength understanding                               │
+└─────────────────────────────────────────────────────────────────────────┘
+
+Scenario 2: One-Card Draw Battle
+┌─────────────────────────────────────────────────────────────────────────┐
+│ OOP: 8-7-6-5-4 (rough 8 one-card draw)                                 │
+│ IP:  7-6-5-4-3 (smooth 7 one-card draw)                                │
+│                                                                         │
+│ Expected: Both draw 1, IP more aggressive post-draw                    │
+│ Tests: Draw quality differentiation                                    │
+└─────────────────────────────────────────────────────────────────────────┘
+
+Scenario 3: Pat vs Pat
+┌─────────────────────────────────────────────────────────────────────────┐
+│ OOP: 9-7-6-4-2 (made 9-low)                                            │
+│ IP:  8-6-5-3-2 (made 8-low)                                            │
+│                                                                         │
+│ Expected: Both stand pat, IP bets for value, OOP calls with odds       │
+│ Tests: Pat hand showdown dynamics                                      │
+└─────────────────────────────────────────────────────────────────────────┘
+
+Scenario 4: Drawing Hands Mixed
+┌─────────────────────────────────────────────────────────────────────────┐
+│ OOP: 9-6-5-4-K (one-card draw to 9)                                    │
+│ IP:  8-4-2-Q-J (two-card draw to 8)                                    │
+│                                                                         │
+│ Expected: OOP draws 1, IP draws 2, mixed strategies                    │
+│ Tests: Mixed strategy equilibria                                       │
+└─────────────────────────────────────────────────────────────────────────┘
+
+Scenario 5: Snow Bluff
+┌─────────────────────────────────────────────────────────────────────────┐
+│ OOP: J-9-7-5-2 (J-high pat - can bluff)                               │
+│ IP:  10-8-6-4-3 (10-low pat)                                           │
+│                                                                         │
+│ Expected: OOP might stand pat to bluff, complex mixed strategies       │
+│ Tests: Advanced bluffing concepts                                      │
+└─────────────────────────────────────────────────────────────────────────┘
+
+Scenario 6: Garbage vs Playable
+┌─────────────────────────────────────────────────────────────────────────┐
+│ OOP: K-K-K-J-J (full house - trash in 2-7)                            │
+│ IP:  7-5-3-Q-K (two-card draw to 7)                                    │
+│                                                                         │
+│ Expected: OOP folds trash, IP bets aggressively                        │
+│ Tests: Trash hand folding behavior                                     │
+└─────────────────────────────────────────────────────────────────────────┘
+
+
+╔═══════════════════════════════════════════════════════════════════════════╗
+║                         VALIDATION RULES                                  ║
+╚═══════════════════════════════════════════════════════════════════════════╝
+
+✓ strategyShouldSumToOne
+  → All action probabilities sum to 1.0 (within 0.01)
+  → Detects: Action generation bugs, normalization issues
+
+✓ exploitabilityShouldDecrease
+  → CFR exploitability decreases over iterations
+  → Detects: Broken regret updates, incorrect reach probabilities
+
+✓ shouldNotFoldNuts
+  → Premium hands fold less than 5% of the time
+  → Detects: Reversed payoffs, broken hand evaluation
+
+✓ shouldNotBetWithTrash
+  → Garbage hands bet below threshold frequency
+  → Detects: Illogical betting patterns
+
+✓ oopShouldBetFrequency(min, max)
+  → Betting frequency within expected range
+  → Detects: Overly passive or aggressive strategies
+
+✓ oopShouldDrawCards(count, frequency)
+  → Draw count matches hand strength
+  → Detects: Broken draw simulation, poor classification
+
+✓ ipShouldFoldFrequency(min, max)
+  → Folding frequency appropriate for hand strength
+  → Detects: Not folding weak hands
+
+
+╔═══════════════════════════════════════════════════════════════════════════╗
+║                          USAGE WORKFLOW                                   ║
+╚═══════════════════════════════════════════════════════════════════════════╝
+
+Step 1: Quick Sanity Check (30 seconds)
+┌─────────────────────────────────────────────────────────────────────────┐
+│ quickSanityCheck()                                                      │
+│ → Run 100 iterations of Scenario 1                                     │
+│ → Verify strategies sum to 1.0                                         │
+│ → Catch fundamental bugs quickly                                       │
+└─────────────────────────────────────────────────────────────────────────┘
+
+Step 2: Single Scenario Deep Dive (2 minutes)
+┌─────────────────────────────────────────────────────────────────────────┐
+│ testSingleScenario()                                                    │
+│ → Run 1000 iterations with full verbose output                         │
+│ → See detailed strategy breakdowns                                     │
+│ → Understand what solver is learning                                   │
+└─────────────────────────────────────────────────────────────────────────┘
+
+Step 3: Convergence Analysis (5 minutes)
+┌─────────────────────────────────────────────────────────────────────────┐
+│ analyzeConvergence()                                                    │
+│ → Run 5000 iterations                                                  │
+│ → Track exploitability over time                                       │
+│ → Verify CFR is converging properly                                    │
+└─────────────────────────────────────────────────────────────────────────┘
+
+Step 4: Full Test Suite (10 minutes)
+┌─────────────────────────────────────────────────────────────────────────┐
+│ testAllScenarios()                                                      │
+│ → Run all 6 scenarios (500 iterations each)                            │
+│ → Generate comprehensive validation report                             │
+│ → Identify patterns of failure                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+
+Step 5: Custom Testing (as needed)
+┌─────────────────────────────────────────────────────────────────────────┐
+│ testCustomScenario()                                                    │
+│ → Create specific edge case tests                                      │
+│ → Test problem areas identified in steps 1-4                           │
+│ → Iterate until all tests pass                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+
+
+╔═══════════════════════════════════════════════════════════════════════════╗
+║                      DEBUGGING DECISION TREE                              ║
+╚═══════════════════════════════════════════════════════════════════════════╝
+
+Strategies don't sum to 1.0?
+├── YES → Check getAvailableActions()
+│         Check strategy normalization
+│         Verify action count consistency
+│
+└── NO
+    └── Exploitability increasing?
+        ├── YES → Check regret updates
+        │         Verify reach probabilities
+        │         Check for numerical instability
+        │
+        └── NO
+            └── Folding nuts or betting trash?
+                ├── YES → Check payoff calculation (signs)
+                │         Verify hand evaluation
+                │         Check pre-draw classification
+                │
+                └── NO
+                    └── Illogical draw counts?
+                        ├── YES → Check draw simulation
+                        │         Verify optimal draw function
+                        │         Check hand bucketing
+                        │
+                        └── NO → Solver likely working!
+                                 Try more iterations
+                                 Run convergence analysis
+
+
+╔═══════════════════════════════════════════════════════════════════════════╗
+║                         EXPECTED OUTPUT                                   ║
+╚═══════════════════════════════════════════════════════════════════════════╝
+
+When working correctly, you should see:
+
+PRE-DRAW STRATEGIES:
+  OOP (7-5-4-3-2 - the nuts):
+    Fold:   0-5%   (almost never fold nuts)
+    Call:  10-30%  (sometimes just call)
+    Raise: 65-90%  (mostly aggressive)
+
+  IP (J-9-8-7-6 - trash):
+    Check: 10-30%  (some checking)
+    Bet:   70-90%  (mostly folding to any bet)
+
+DRAW STRATEGIES:
+  OOP (nuts):
+    Draw 0: 95-100%  (stand pat with nuts)
+    Draw 1:  0-5%    (almost never)
+
+  IP (trash):
+    Draw 0:  0-5%    (don't stand pat with trash)
+    Draw 1:  5-20%   (some one-card draws)
+    Draw 2: 20-40%   (many two-card draws)
+    Draw 3: 40-75%   (often draw 3)
+
+VALIDATION:
+✓ PASS: Should not fold the nuts: 2.3%
+✓ PASS: Strategies sum to 1.0
+✓ PASS: Exploitability decreasing: 0.234 → 0.003
+✓ PASS: OOP bets 60%+ with nuts: 87.5%
+
+
+╔═══════════════════════════════════════════════════════════════════════════╗
+║                            SUMMARY                                        ║
+╚═══════════════════════════════════════════════════════════════════════════╝
+
+Created: 980+ lines of comprehensive debug tooling
+Files:   4 files (GameScenarios.swift, IntegrationExample.swift, README.md, test runner)
+Time:    10-30 minutes to run full test suite
+Purpose: Validate CFR solver output and identify bugs
+
+Success Criteria:
+  ✓ All 6 scenarios pass validation
+  ✓ Exploitability decreases over iterations
+  ✓ Strategies sum to 1.0
+  ✓ Logical play (strong bets, weak folds)
+  ✓ Appropriate draw counts
+
+If all scenarios pass → Solver is working correctly!
+If scenarios fail → Use validation messages to debug specific issues
